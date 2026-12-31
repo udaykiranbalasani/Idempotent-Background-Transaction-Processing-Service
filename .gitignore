@@ -1,0 +1,20 @@
+target/
+out/
+*.class
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Frontend build output / dependencies
+node_modules/
+dist/
+.angular/
+
+# Local tooling artifacts (VS Code Copilot Java-upgrade extension)
+.github/modernize/
+
+# Assessment brief (not part of the solution)
+*.docx

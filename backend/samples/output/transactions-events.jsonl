@@ -1,0 +1,28 @@
+{"ts":"2026-11-19T17:34:55.017679900Z","level":"INFO","event":"SERVICE_STARTED","orderingScope":"STREAM","maxAttempts":3,"workers":4}
+{"ts":"2026-11-19T17:34:55.066678800Z","level":"INFO","event":"WORKERS_STARTED","threads":4}
+{"ts":"2026-11-19T17:34:55.067679700Z","level":"INFO","event":"INGESTION_STARTED","source":"transactions.json"}
+{"ts":"2026-11-19T17:34:55.087677500Z","level":"INFO","event":"RECEIVED","receipt":1,"transactionId":"TXN-2002","requestId":"REQ-2","account":"****201","status":"RECEIVED"}
+{"ts":"2026-11-19T17:34:55.142677Z","level":"INFO","event":"SEQUENCE_PENDING","receipt":1,"transactionId":"TXN-2002","requestId":"REQ-2","account":"****201","status":"PENDING","sequence":2}
+{"ts":"2026-11-19T17:34:55.143678Z","level":"INFO","event":"RECEIVED","receipt":2,"transactionId":"TXN-2001","requestId":"REQ-1","account":"****201","status":"RECEIVED"}
+{"ts":"2026-11-19T17:34:55.145674600Z","level":"INFO","event":"DISPATCHED","receipt":2,"transactionId":"TXN-2001","requestId":"REQ-1","account":"****201","status":"RECEIVED","sequence":1}
+{"ts":"2026-11-19T17:34:55.145674600Z","level":"INFO","event":"RECEIVED","receipt":3,"transactionId":"TXN-2002","requestId":"REQ-2-DUP","account":"****201","status":"RECEIVED"}
+{"ts":"2026-11-19T17:34:55.147681Z","level":"INFO","event":"DUPLICATE_DETECTED","receipt":3,"transactionId":"TXN-2002","requestId":"REQ-2-DUP","account":"****201","status":"DUPLICATE","reason":"SAME_TRANSACTION_NEW_REQUEST_ID","duplicateOf":1,"originalStatus":"PENDING"}
+{"ts":"2026-11-19T17:34:55.147681Z","level":"INFO","event":"RECEIVED","receipt":4,"transactionId":"TXN-2003","requestId":"REQ-3","account":"****201","status":"RECEIVED"}
+{"ts":"2026-11-19T17:34:55.148685600Z","level":"INFO","event":"SEQUENCE_PENDING","receipt":4,"transactionId":"TXN-2003","requestId":"REQ-3","account":"****201","status":"PENDING","sequence":3}
+{"ts":"2026-11-19T17:34:55.148685600Z","level":"INFO","event":"PROCESSING_STARTED","receipt":2,"transactionId":"TXN-2001","requestId":"REQ-1","account":"****201","status":"PROCESSING","attempt":1}
+{"ts":"2026-11-19T17:34:55.149679500Z","level":"INFO","event":"RECEIVED","receipt":5,"transactionId":"TXN-2004","requestId":"REQ-4","account":"****202","status":"RECEIVED"}
+{"ts":"2026-11-19T17:34:55.151689200Z","level":"WARN","event":"VALIDATION_FAILED","receipt":5,"transactionId":"TXN-2004","requestId":"REQ-4","account":"****202","status":"FAILED","errors":["amount: must be greater than zero"]}
+{"ts":"2026-11-19T17:34:55.156679Z","level":"INFO","event":"RECEIVED","receipt":6,"transactionId":"TXN-2005","requestId":"REQ-5","account":"****203","status":"RECEIVED"}
+{"ts":"2026-11-19T17:34:55.157675900Z","level":"INFO","event":"SEQUENCE_PENDING","receipt":6,"transactionId":"TXN-2005","requestId":"REQ-5","account":"****203","status":"PENDING","sequence":5}
+{"ts":"2026-11-19T17:34:55.157675900Z","level":"INFO","event":"INGESTION_COMPLETED","source":"transactions.json","records":6}
+{"ts":"2026-11-19T17:34:55.157675900Z","level":"INFO","event":"PROCESSED","receipt":2,"transactionId":"TXN-2001","requestId":"REQ-1","account":"****201","status":"PROCESSED","attempt":1,"ledgerEntry":1}
+{"ts":"2026-11-19T17:34:55.160674300Z","level":"INFO","event":"PROCESSING_STARTED","receipt":1,"transactionId":"TXN-2002","requestId":"REQ-2","account":"****201","status":"PROCESSING","attempt":1}
+{"ts":"2026-11-19T17:34:55.160674300Z","level":"INFO","event":"PROCESSED","receipt":1,"transactionId":"TXN-2002","requestId":"REQ-2","account":"****201","status":"PROCESSED","attempt":1,"ledgerEntry":2}
+{"ts":"2026-11-19T17:34:55.160674300Z","level":"INFO","event":"PROCESSING_STARTED","receipt":4,"transactionId":"TXN-2003","requestId":"REQ-3","account":"****201","status":"PROCESSING","attempt":1}
+{"ts":"2026-11-19T17:34:55.160674300Z","level":"INFO","event":"PROCESSED","receipt":4,"transactionId":"TXN-2003","requestId":"REQ-3","account":"****201","status":"PROCESSED","attempt":1,"ledgerEntry":3}
+{"ts":"2026-11-19T17:34:55.161674600Z","level":"INFO","event":"PROCESSING_STARTED","receipt":6,"transactionId":"TXN-2005","requestId":"REQ-5","account":"****203","status":"PROCESSING","attempt":1}
+{"ts":"2026-11-19T17:34:55.162675500Z","level":"INFO","event":"RETRY_SCHEDULED","receipt":6,"transactionId":"TXN-2005","requestId":"REQ-5","account":"****203","status":"RETRY_PENDING","attempt":1,"delayMs":27,"cause":"simulated lost acknowledgement after ledger call"}
+{"ts":"2026-11-19T17:34:55.201708900Z","level":"INFO","event":"PROCESSING_STARTED","receipt":6,"transactionId":"TXN-2005","requestId":"REQ-5","account":"****203","status":"PROCESSING","attempt":2}
+{"ts":"2026-11-19T17:34:55.202674700Z","level":"INFO","event":"PROCESSED","receipt":6,"transactionId":"TXN-2005","requestId":"REQ-5","account":"****203","status":"PROCESSED","attempt":2,"ledgerEntry":4,"idempotentReplay":true}
+{"ts":"2026-11-19T17:34:55.313718900Z","level":"INFO","event":"WORKERS_STOPPED","queuedItems":0}
+{"ts":"2026-11-19T17:34:55.314675600Z","level":"INFO","event":"SERVICE_STOPPED"}

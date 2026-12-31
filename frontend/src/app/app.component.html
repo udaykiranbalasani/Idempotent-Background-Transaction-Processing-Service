@@ -1,0 +1,182 @@
+<header>
+  <h1>Transaction Processing: Test Console</h1>
+  <span class="health" [class.up]="healthy() === true" [class.down]="healthy() === false">
+    {{ healthy() === null ? 'checking…' : healthy() ? 'API UP' : 'API DOWN' }}
+  </span>
+</header>
+
+@if (healthy() === false) {
+  <p class="banner">
+    Backend not reachable. Start it from the <code>backend/</code> folder with
+    <code>java -jar target/txn-processor.jar --serve</code> (port 8080).
+  </p>
+}
+
+<main>
+  <!-- ============ LEFT: actions ============ -->
+  <section class="col">
+    <div class="card">
+      <h2>Submit transaction</h2>
+      <form (ngSubmit)="send()" class="grid">
+        <label>Transaction ID <input name="txn" [(ngModel)]="form.transactionId"></label>
+        <label>Idempotency-Key <input name="key" [(ngModel)]="form.idempotencyKey"></label>
+        <label>Sequence <input name="seq" type="number" [(ngModel)]="form.sequenceNumber"></label>
+        <label>Account <input name="acc" [(ngModel)]="form.accountId"></label>
+        <label>Type
+          <select name="type" [(ngModel)]="form.transactionType">
+            <option>CREDIT</option><option>DEBIT</option><option>REVERSAL</option>
+          </select>
+        </label>
+        <label>Amount <input name="amt" [(ngModel)]="form.amount"></label>
+        <label>Currency <input name="cur" [(ngModel)]="form.currency"></label>
+        @if (form.transactionType === 'REVERSAL') {
+          <label>Original txn ID <input name="orig" [(ngModel)]="form.originalTransactionId"></label>
+        }
+        <div class="buttons">
+          <button type="submit" class="primary">Send</button>
+          <button type="button" (click)="send()" title="Same Idempotency-Key and payload">Send again (duplicate)</button>
+          <button type="button" (click)="next()" title="Increment ids, key and sequence">Next ids →</button>
+        </div>
+      </form>
+      <p class="hint">Tip: set sequence ahead of the expected one to watch it wait as <b>PENDING</b>; change only the amount
+        and resend with a new key to get <b>409 IDEMPOTENCY_CONFLICT</b>.</p>
+    </div>
+
+    <div class="card">
+      <h2>Scenarios</h2>
+      <div class="buttons">
+        <button class="primary" (click)="runSuggested()" [disabled]="busy()">Run suggested test data (9.8)</button>
+        <button (click)="runTampered()">Send tampered TXN-2001</button>
+      </div>
+      <p class="hint">Run it on a <b>freshly started server</b>: sequence numbers are one global stream (STREAM scope),
+        so earlier test traffic that used sequence 1–5 will turn these rows into SEQUENCE_CONFLICTs.
+        The server's default config injects one lost acknowledgement for TXN-2005, so you will see a retry
+        that does <b>not</b> double-post. Running the scenario a second time gives all duplicates.</p>
+    </div>
+
+    <div class="card">
+      <h2>Admin <small>(Bearer token)</small></h2>
+      <label class="wide">Admin token <input type="password" [(ngModel)]="token" placeholder="TXN_ADMIN_TOKEN or the printed token"></label>
+      <label class="wide">Fault spec <input [(ngModel)]="faultSpec"></label>
+      <div class="buttons">
+        <button (click)="injectFaults()" [disabled]="!token">Inject faults</button>
+        <button (click)="clearFaults()" [disabled]="!token">Clear faults</button>
+        <button (click)="replay()" [disabled]="!token">Replay failed</button>
+      </div>
+      <p class="hint">Retry exhaustion demo: inject <code>TXN-9:FAIL_AFTER_APPLY*5</code>, send TXN-9, see FAILED +
+        a reconciliation warning, then Clear faults → Replay failed.</p>
+    </div>
+
+    <div class="card">
+      <h2>Activity log <button class="link" (click)="clearLog()">clear</button></h2>
+      @if (log().length === 0) { <p class="muted">No requests yet.</p> }
+      <ul class="log">
+        @for (e of log(); track e.id) {
+          <li>
+            <div class="log-row" (click)="e.expanded = !e.expanded">
+              <span class="http" [class]="httpClass(e.status)">{{ e.status || '—' }}</span>
+              <span class="label">{{ e.label }}</span>
+              @if (e.body?.status) { <span class="st st-{{ e.body.status }}">{{ e.body.status }}</span> }
+              @if (e.body?.receipt) {
+                <button class="link" (click)="lookup(e.body.receipt); $event.stopPropagation()">#{{ e.body.receipt }}</button>
+              }
+              <span class="time">{{ e.at }}</span>
+            </div>
+            @if (e.expanded) { <pre>{{ e.body | json }}</pre> }
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ RIGHT: state ============ -->
+  <section class="col">
+    <div class="card">
+      <h2>Lookup request</h2>
+      <div class="inline">
+        <input type="number" placeholder="receipt #" [(ngModel)]="lookupReceipt" (keyup.enter)="lookup(lookupReceipt)">
+        <button (click)="lookup(lookupReceipt)">GET status</button>
+      </div>
+      @if (detail(); as d) {
+        @if (d.error) {
+          <p class="muted">{{ d.error }}</p>
+        } @else {
+          <p>
+            <b>#{{ d.receipt }}</b> {{ d.transactionId }} / {{ d.requestId }} ·
+            <span class="st st-{{ d.status }}">{{ d.status }}</span> · attempts {{ d.attempts }}
+            @if (d.errorCode) { · <b>{{ d.errorCode }}</b>: {{ d.error }} }
+            @if (d.duplicateOf) { · duplicate of <button class="link" (click)="lookup(d.duplicateOf)">#{{ d.duplicateOf }}</button> }
+          </p>
+          <ol class="history">
+            @for (h of d.history; track $index) {
+              <li><span class="st st-{{ h.to }}">{{ h.to }}</span> <span class="muted">{{ h.note }}</span>
+                <span class="time">{{ h.at.substring(11, 23) }}</span></li>
+            }
+          </ol>
+        }
+      }
+    </div>
+
+    <div class="card">
+      <h2>Report
+        <label class="toggle"><input type="checkbox" [(ngModel)]="autoRefresh"> auto-refresh</label>
+        <button class="link" (click)="refresh()">refresh</button>
+      </h2>
+      @if (report(); as r) {
+        <div class="chips">
+          @for (s of r.countsByStatus | keyvalue: keepOrder; track s.key) {
+            <span class="chip st-{{ s.key }}" [class.zero]="s.value === 0">{{ s.key }} <b>{{ s.value }}</b></span>
+          }
+        </div>
+        <p class="stats">
+          received <b>{{ r.totalReceived }}</b> · unique processed <b>{{ r.uniqueTransactionsProcessed }}</b> ·
+          ledger entries <b>{{ r.ledgerEntries }}</b> · retries <b>{{ r.retriesScheduled }}</b> ·
+          idempotent ledger hits <b>{{ r.idempotentLedgerReplays }}</b>
+        </p>
+
+        @if ((r.failuresByReason | keyvalue).length) {
+          <h3>Failures by reason</h3>
+          <div class="chips">
+            @for (f of r.failuresByReason | keyvalue; track f.key) { <span class="chip st-FAILED">{{ f.key }} <b>{{ f.value }}</b></span> }
+          </div>
+        }
+
+        <h3>Reconciliation</h3>
+        @if (r.reconciliationIssues.length === 0) {
+          <p class="ok">✔ every PROCESSED transaction has exactly one ledger entry</p>
+        } @else {
+          @for (i of r.reconciliationIssues; track $index) { <p class="warn">⚠ {{ i }}</p> }
+        }
+
+        @if (r.sequenceGaps.length) {
+          <h3>Sequence gaps</h3>
+          @for (g of r.sequenceGaps; track g.partition) {
+            <p class="warn">partition {{ g.partition }}: waiting for {{ g.nextExpected }}, missing {{ g.missing }}, parked {{ g.parkedCount }}</p>
+          }
+        }
+
+        <h3>Balances</h3>
+        <div class="chips">
+          @for (b of r.balancesByMaskedAccount | keyvalue; track b.key) { <span class="chip">{{ b.key }} <b>{{ money(b.value) }}</b></span> }
+          @if ((r.balancesByMaskedAccount | keyvalue).length === 0) { <span class="muted">none yet</span> }
+        </div>
+
+        <h3>Records</h3>
+        <table>
+          <thead><tr><th>#</th><th>requestId</th><th>txn</th><th>seq</th><th>type</th><th>status</th><th>att</th><th>detail</th></tr></thead>
+          <tbody>
+            @for (x of r.records; track x.receipt) {
+              <tr (click)="lookup(x.receipt)">
+                <td>{{ x.receipt }}</td><td>{{ x.requestId }}</td><td>{{ x.transactionId }}</td><td>{{ x.sequence }}</td>
+                <td>{{ x.type }}</td><td><span class="st st-{{ x.status }}">{{ x.status }}</span></td><td>{{ x.attempts }}</td>
+                <td class="muted">{{ x.duplicateOf ? 'duplicate of #' + x.duplicateOf : (x.reason ?? '') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="muted">Waiting for the API…</p>
+      }
+    </div>
+  </section>
+</main>

@@ -1,0 +1,57 @@
+
+================ TRANSACTION PROCESSING REPORT ================
+Generated at          : 2026-11-19T17:34:56.433301200Z
+Requests received     : 15
+Unique txns processed : 5
+Ledger entries        : 6
+Retries scheduled     : 2
+Idempotent ledger hits: 0  (retry after lost ack, no double posting)
+
+-- Final status counts --
+  RECEIVED       0
+  PENDING        1
+  PROCESSING     0
+  PROCESSED      5
+  DUPLICATE      1
+  RETRY_PENDING  0
+  FAILED         8
+
+-- Failures by reason --
+  VALIDATION_FAILED          2
+  IDEMPOTENCY_CONFLICT       1
+  SEQUENCE_CONFLICT          1
+  INSUFFICIENT_FUNDS         1
+  CURRENCY_MISMATCH          1
+  ALREADY_REVERSED           1
+  RETRY_EXHAUSTED            1
+
+-- Records (in arrival order) --
+  #    requestId    txnId      seq  type     account   status         att detail
+  1    REQ-31       TXN-3001   1    CREDIT   ****301   PROCESSED      1   
+  2    REQ-33       TXN-3003   3    DEBIT    ****301   PROCESSED      1   
+  3    REQ-32       TXN-3002   2    DEBIT    ****301   PROCESSED      1   
+  4    REQ-31       TXN-3001   1    CREDIT   ****301   DUPLICATE      0   duplicate of #1
+  5    REQ-32-B     TXN-3002   2    DEBIT    ****301   FAILED         0   IDEMPOTENCY_CONFLICT: transactionId already received with a different payload (receipt #3)
+  6    REQ-34       TXN-3004   4    DEBIT    ****301   FAILED         1   INSUFFICIENT_FUNDS: posting would make the balance negative
+  7    REQ-35       TXN-3005   5    REVERSAL ****301   PROCESSED      1   
+  8    REQ-36       TXN-3006   6    REVERSAL ****301   FAILED         1   ALREADY_REVERSED: target transaction was already reversed
+  9    REQ-37       TXN-3007   7    CREDIT   ****302   FAILED         3   RETRY_EXHAUSTED: transient failure persisted after 3 attempts
+  10   REQ-38       TXN-3008   8    CREDIT   ****301   FAILED         1   CURRENCY_MISMATCH: transaction currency differs from account currency
+  11   -            TXN-3009   -    -        ****301   FAILED         0   VALIDATION_FAILED: requestId: is required; transactionType: must be one of CREDIT, DEBIT, REVERSAL; amount: must be a decimal number; currency: must be an ISO-4217 code
+  12   REQ-40       TXN-3010   3    CREDIT   ****303   FAILED         0   SEQUENCE_CONFLICT: sequence number already used or already passed in partition stream
+  13   REQ-41       TXN-3011   10   CREDIT   ****303   PROCESSED      1   
+  14   REQ-43       TXN-3013   12   CREDIT   ****303   PENDING        0   
+  15   -            -          -    -        -         FAILED         0   VALIDATION_FAILED: transactionId: is required; requestId: is required; accountId: is required; sequenceNumber: is required; transactionType: is required; amount: is required; currency: is required
+
+-- Sequence gaps (parked PENDING records) --
+  partition=stream nextExpected=11 missing=[11] parked=1
+
+-- Reconciliation (state store vs ledger) --
+  ! LEDGER_ENTRY_WITHOUT_PROCESSED_STATE: TXN-3007 (state FAILED/RETRY_EXHAUSTED) - likely a lost acknowledgement; replay the record to reconcile
+
+-- Balances (masked accounts) --
+  ****301    80.00
+  ****302    75.50
+  ****303    5.00
+===============================================================
+JSON report written to samples\output\edge-cases-report.json

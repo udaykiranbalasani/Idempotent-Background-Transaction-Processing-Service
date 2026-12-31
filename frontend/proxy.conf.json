@@ -1,0 +1,6 @@
+{
+  "/transactions": { "target": "http://127.0.0.1:8080", "secure": false },
+  "/report":       { "target": "http://127.0.0.1:8080", "secure": false },
+  "/health":       { "target": "http://127.0.0.1:8080", "secure": false },
+  "/admin":        { "target": "http://127.0.0.1:8080", "secure": false }
+}

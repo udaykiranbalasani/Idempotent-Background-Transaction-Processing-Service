@@ -1,0 +1,110 @@
+{
+  "generatedAt" : "2026-11-19T17:34:55.203712800Z",
+  "totalReceived" : 6,
+  "countsByStatus" : {
+    "RECEIVED" : 0,
+    "PENDING" : 0,
+    "PROCESSING" : 0,
+    "PROCESSED" : 4,
+    "DUPLICATE" : 1,
+    "RETRY_PENDING" : 0,
+    "FAILED" : 1
+  },
+  "failuresByReason" : {
+    "VALIDATION_FAILED" : 1
+  },
+  "uniqueTransactionsProcessed" : 4,
+  "ledgerEntries" : 4,
+  "retriesScheduled" : 1,
+  "idempotentLedgerReplays" : 1,
+  "sequenceGaps" : [ ],
+  "reconciliationIssues" : [ ],
+  "balancesByMaskedAccount" : {
+    "****201" : 85.00,
+    "****203" : 500.00
+  },
+  "metrics" : {
+    "events.DISPATCHED" : 1,
+    "events.DUPLICATE_DETECTED" : 1,
+    "events.INGESTION_COMPLETED" : 1,
+    "events.INGESTION_STARTED" : 1,
+    "events.PROCESSED" : 4,
+    "events.PROCESSING_STARTED" : 5,
+    "events.RECEIVED" : 6,
+    "events.RETRY_SCHEDULED" : 1,
+    "events.SEQUENCE_PENDING" : 3,
+    "events.SERVICE_STARTED" : 1,
+    "events.VALIDATION_FAILED" : 1,
+    "events.WORKERS_STARTED" : 1,
+    "latency.end_to_end.avg_ms" : 37,
+    "latency.end_to_end.count" : 4,
+    "latency.end_to_end.max_ms" : 74
+  },
+  "records" : [ {
+    "receipt" : 1,
+    "requestId" : "REQ-2",
+    "transactionId" : "TXN-2002",
+    "sequence" : 2,
+    "type" : "DEBIT",
+    "account" : "****201",
+    "status" : "PROCESSED",
+    "attempts" : 1,
+    "reason" : null,
+    "duplicateOf" : null
+  }, {
+    "receipt" : 2,
+    "requestId" : "REQ-1",
+    "transactionId" : "TXN-2001",
+    "sequence" : 1,
+    "type" : "CREDIT",
+    "account" : "****201",
+    "status" : "PROCESSED",
+    "attempts" : 1,
+    "reason" : null,
+    "duplicateOf" : null
+  }, {
+    "receipt" : 3,
+    "requestId" : "REQ-2-DUP",
+    "transactionId" : "TXN-2002",
+    "sequence" : 2,
+    "type" : "DEBIT",
+    "account" : "****201",
+    "status" : "DUPLICATE",
+    "attempts" : 0,
+    "reason" : "duplicate",
+    "duplicateOf" : 1
+  }, {
+    "receipt" : 4,
+    "requestId" : "REQ-3",
+    "transactionId" : "TXN-2003",
+    "sequence" : 3,
+    "type" : "CREDIT",
+    "account" : "****201",
+    "status" : "PROCESSED",
+    "attempts" : 1,
+    "reason" : null,
+    "duplicateOf" : null
+  }, {
+    "receipt" : 5,
+    "requestId" : "REQ-4",
+    "transactionId" : "TXN-2004",
+    "sequence" : null,
+    "type" : null,
+    "account" : "****202",
+    "status" : "FAILED",
+    "attempts" : 0,
+    "reason" : "VALIDATION_FAILED: amount: must be greater than zero",
+    "duplicateOf" : null
+  }, {
+    "receipt" : 6,
+    "requestId" : "REQ-5",
+    "transactionId" : "TXN-2005",
+    "sequence" : 5,
+    "type" : "CREDIT",
+    "account" : "****203",
+    "status" : "PROCESSED",
+    "attempts" : 2,
+    "reason" : null,
+    "duplicateOf" : null
+  } ]
+}
